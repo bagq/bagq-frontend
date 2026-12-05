@@ -196,7 +196,14 @@ document.getElementById("loginForm").addEventListener("submit", async e => {
             body: JSON.stringify(body)
         });
 
-        const result = await response.json();
+        const raw = await response.text();
+        let result;
+        try {
+            result = JSON.parse(raw);
+        } catch {
+            const snippet = (raw || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+            throw new Error(snippet || 'The server did not return a valid login response.');
+        }
 
         if (!response.ok || !result.success) {
             throw new Error(result.error || 'Login failed');
